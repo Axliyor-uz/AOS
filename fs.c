@@ -443,3 +443,19 @@ int fs_remove(const char* name)
 
     return 0;
 }
+
+int fs_read_file(const char* name, char* buffer, int max_len)
+{
+    int child = find_child(cwd, name);
+    if (child < 0) return -1;
+    if (pool[child].type != FS_FILE) return -1;
+
+    int len = pool[child].content_len;
+    if (len > max_len - 1) len = max_len - 1;
+
+    for (int i = 0; i < len; i++)
+        buffer[i] = pool[child].content[i];
+    buffer[len] = '\0';
+    
+    return len;
+}

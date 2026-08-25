@@ -25,4 +25,7 @@ void     terminal_zoom_in(void);
 void     terminal_zoom_out(void);
 uint32_t terminal_get_scale(void);
 
+uint16_t terminal_get_width(void);
+uint16_t terminal_get_height(void);
+
 #endif

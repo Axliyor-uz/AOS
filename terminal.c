@@ -220,3 +220,13 @@ uint32_t terminal_get_scale(void)
 {
     return scale;
 }
+
+uint16_t terminal_get_width(void)
+{
+    return terminal_width;
+}
+
+uint16_t terminal_get_height(void)
+{
+    return terminal_height;
+}

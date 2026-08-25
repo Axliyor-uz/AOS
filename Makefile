@@ -52,7 +52,11 @@ shell.o: shell.c shell.h terminal.h keyboard.h fs.h
 	$(CC) $(CFLAGS) -c shell.c -o shell.o
 
 
-myos.bin: boot.o kernel.o boot_info.o terminal.o keyboard.o fs.o shell.o linker.ld
+editor.o: editor.c
+	$(CC) $(CFLAGS) -c editor.c -o editor.o
+
+
+myos.bin: boot.o kernel.o boot_info.o terminal.o keyboard.o fs.o editor.o shell.o linker.ld
 	$(LD) $(LDFLAGS) -o myos.bin \
 		boot.o \
 		kernel.o \
@@ -60,6 +64,7 @@ myos.bin: boot.o kernel.o boot_info.o terminal.o keyboard.o fs.o shell.o linker.
 		terminal.o \
 		keyboard.o \
 		fs.o \
+		editor.o \
 		shell.o
 
 

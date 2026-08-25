@@ -7,6 +7,7 @@
 #include "shell.h"
 #include "boot_info.h"
 #include "fs.h"
+#include "editor.h"
 
 #define INPUT_BUFFER_SIZE 128
 
@@ -377,6 +378,34 @@ static void command_touch(void)
         terminal_write("\n");
 }
 
+/*
+ * OPEN command — open file in full screen editor.
+ * Usage: open <file>
+ */
+static void command_open(void)
+{
+    /* Skip "open" and spaces. */
+    int i = 4;
+    while (input_buffer[i] == ' ') i++;
+
+    if (input_buffer[i] == '\0')
+    {
+        terminal_write("\nUsage: open <file>\n\n");
+        return;
+    }
+
+    char name[FS_MAX_NAME];
+    int j = 0;
+    while (input_buffer[i] != '\0' && input_buffer[i] != ' ' &&
+           j < FS_MAX_NAME - 1)
+    {
+        name[j++] = input_buffer[i++];
+    }
+    name[j] = '\0';
+
+    editor_start(name);
+}
+
 
 /*
  * WRITE command — writes text into a file via VFS.
@@ -634,6 +663,11 @@ static void execute_command(void)
         (string_starts_with(input_buffer, "write") && input_buffer[5] == ' '))
     { command_write(); return; }
 
+    /* open */
+    if (string_equals(input_buffer, "open") ||
+        (string_starts_with(input_buffer, "open") && input_buffer[4] == ' '))
+    { command_open(); return; }
+
     /* rm */
     if (string_equals(input_buffer, "rm") ||
         (string_starts_with(input_buffer, "rm") && input_buffer[2] == ' '))
@@ -671,7 +705,7 @@ void shell_run(void)
 
     while (1)
     {
-        char c = keyboard_getchar();
+        int c = keyboard_getchar();
 
         /*
          * ENTER

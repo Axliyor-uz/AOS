@@ -75,114 +75,70 @@ static const char keyboard_shift_map[128] =
 /*
  * Return one character from the keyboard.
  */
-char keyboard_getchar(void)
+int keyboard_getchar(void)
 {
     static int shift_pressed = 0;
+    static int ctrl_pressed  = 0;
+    static int e0_prefix     = 0;
 
     while (1)
     {
-        /*
-         * Keyboard controller status port.
-         */
         uint8_t status = inb(0x64);
 
-        /*
-         * Bit 0:
-         *
-         * 1 = keyboard data available
-         * 0 = no data
-         */
-        if (!(status & 1))
-        {
-            continue;
-        }
+        if (!(status & 1)) continue;
 
-        /*
-         * Read scancode.
-         */
         uint8_t scancode = inb(0x60);
 
-
-        /*
-         * LEFT SHIFT pressed.
-         *
-         * Set 1 scancode:
-         * 0x2A = Left Shift press
-         */
-        if (scancode == 0x2A)
+        if (scancode == 0xE0)
         {
-            shift_pressed = 1;
+            e0_prefix = 1;
             continue;
         }
 
+        /* Shift */
+        if (scancode == 0x2A || scancode == 0x36) { shift_pressed = 1; continue; }
+        if (scancode == 0xAA || scancode == 0xB6) { shift_pressed = 0; continue; }
 
-        /*
-         * RIGHT SHIFT pressed.
-         *
-         * 0x36 = Right Shift press
-         */
-        if (scancode == 0x36)
-        {
-            shift_pressed = 1;
-            continue;
-        }
+        /* Ctrl */
+        if (scancode == 0x1D) { ctrl_pressed = 1; continue; }
+        if (scancode == 0x9D) { ctrl_pressed = 0; continue; }
 
-
-        /*
-         * LEFT SHIFT released.
-         *
-         * 0xAA = Left Shift release
-         */
-        if (scancode == 0xAA)
-        {
-            shift_pressed = 0;
-            continue;
-        }
-
-
-        /*
-         * RIGHT SHIFT released.
-         *
-         * 0xB6 = Right Shift release
-         */
-        if (scancode == 0xB6)
-        {
-            shift_pressed = 0;
-            continue;
-        }
-
-
-        /*
-         * Key release.
-         *
-         * Set 1 uses bit 7 for release.
-         */
+        /* Key release */
         if (scancode & 0x80)
         {
+            e0_prefix = 0;
             continue;
         }
 
+        if (e0_prefix)
+        {
+            e0_prefix = 0;
+            switch (scancode)
+            {
+                case 0x48: return KEY_UP;
+                case 0x50: return KEY_DOWN;
+                case 0x4B: return KEY_LEFT;
+                case 0x4D: return KEY_RIGHT;
+                case 0x47: return KEY_HOME;
+                case 0x4F: return KEY_END;
+            }
+        }
 
-        /*
-         * Only process valid scancodes.
-         */
         if (scancode < 128)
         {
-            char c;
+            char c = shift_pressed ? keyboard_shift_map[scancode] : keyboard_map[scancode];
 
-            if (shift_pressed)
+            if (ctrl_pressed && c >= 'a' && c <= 'z')
             {
-                c = keyboard_shift_map[scancode];
+                /* Convert to ASCII control code (1-26) */
+                return c - 'a' + 1;
             }
-            else
+            if (ctrl_pressed && c >= 'A' && c <= 'Z')
             {
-                c = keyboard_map[scancode];
+                return c - 'A' + 1;
             }
 
-            if (c != 0)
-            {
-                return c;
-            }
+            if (c != 0) return c;
         }
     }
 }

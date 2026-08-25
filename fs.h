@@ -25,7 +25,7 @@
 #define FS_MAX_NAME      32
 #define FS_MAX_NODES     64
 #define FS_MAX_CHILDREN  16
-#define FS_MAX_CONTENT   256
+#define FS_MAX_CONTENT   1024
 #define FS_PATH_BUF      128
 
 typedef enum { FS_FILE = 0, FS_DIR = 1 } fs_type_t;
@@ -79,6 +79,9 @@ int fs_cat(const char* name);
  * Creates the file if it does not exist.
  * Returns 0 on success, -1 on error. */
 int fs_write_file(const char* name, const char* content);
+
+/* Read contents of a file into buffer. Returns number of bytes read, or -1 on error. */
+int fs_read_file(const char* name, char* buffer, int max_len);
 
 /* Remove a file (or an empty directory) in the cwd.
  * Returns 0 on success, -1 if not found, -2 if dir is not empty. */
