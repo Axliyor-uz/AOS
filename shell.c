@@ -213,6 +213,27 @@ static void command_reboot(void)
     }
 }
 
+/*
+ * POWEROFF command.
+ */
+static void command_poweroff(void)
+{
+    terminal_write("\nPowering off...\n");
+
+    /* Bochs/QEMU ACPI poweroff */
+    __asm__ volatile ("outw %1, %0" : : "dN" ((uint16_t)0xB004), "a" ((uint16_t)0x2000));
+    /* QEMU debug exit */
+    __asm__ volatile ("outw %1, %0" : : "dN" ((uint16_t)0x604), "a" ((uint16_t)0x2000));
+    /* VirtualBox ACPI poweroff */
+    __asm__ volatile ("outw %1, %0" : : "dN" ((uint16_t)0x4004), "a" ((uint16_t)0x3400));
+
+    __asm__ volatile ("cli");
+    while (1)
+    {
+        __asm__ volatile ("hlt");
+    }
+}
+
 
 /*
  * ECHO command.
@@ -619,6 +640,10 @@ static void execute_command(void)
     /* reboot */
     if (string_equals(input_buffer, "reboot"))
     { command_reboot(); return; }
+
+    /* poweroff */
+    if (string_equals(input_buffer, "poweroff") || string_equals(input_buffer, "shutdown"))
+    { command_poweroff(); return; }
 
     /* man */
     if (string_equals(input_buffer, "man") ||
