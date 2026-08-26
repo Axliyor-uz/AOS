@@ -5,6 +5,16 @@ GRUB=grub-mkrescue
 
 QEMU=env -u GTK_PATH /usr/bin/qemu-system-x86_64
 
+INCLUDES = -I"0. BOOT & INITIALIZATION/Bootloader" \
+           -I"4. FILE SYSTEM" \
+           -I"5. DEVICE MANAGEMENT/Display" \
+           -I"5. DEVICE MANAGEMENT/Keyboard" \
+           -I"5. DEVICE MANAGEMENT/Mouse" \
+           -I"14. SHELL" \
+           -I"16. GUI/Applications" \
+           -I"16. GUI/Graphics Driver" \
+           -I"16. GUI/Window Manager"
+
 CFLAGS=-m64 \
        -ffreestanding \
        -fno-pie \
@@ -14,9 +24,10 @@ CFLAGS=-m64 \
        -mno-sse \
        -mno-sse2 \
        -Wall \
-       -Wextra
+       -Wextra \
+       $(INCLUDES)
 
-LDFLAGS=-T linker.ld \
+LDFLAGS=-T "0. BOOT & INITIALIZATION/linker.ld" \
         -nostdlib \
         -z max-page-size=0x1000
 
@@ -24,47 +35,59 @@ LDFLAGS=-T linker.ld \
 all: myos.iso
 
 
-boot.o: boot.asm
-	$(ASM) -f elf64 boot.asm -o boot.o
+boot.o: 0.\ BOOT\ &\ INITIALIZATION/Bootloader/boot.asm
+	$(ASM) -f elf64 "0. BOOT & INITIALIZATION/Bootloader/boot.asm" -o boot.o
 
 
-kernel.o: kernel.c terminal.h shell.h boot_info.h
-	$(CC) $(CFLAGS) -c kernel.c -o kernel.o
+kernel.o: 19.\ KERNEL\ ARCHITECTURE/kernel.c
+	$(CC) $(CFLAGS) -c "19. KERNEL ARCHITECTURE/kernel.c" -o kernel.o
 
 
-boot_info.o: boot_info.c boot_info.h terminal.h
-	$(CC) $(CFLAGS) -c boot_info.c -o boot_info.o
+boot_info.o: 0.\ BOOT\ &\ INITIALIZATION/Bootloader/boot_info.c
+	$(CC) $(CFLAGS) -c "0. BOOT & INITIALIZATION/Bootloader/boot_info.c" -o boot_info.o
 
 
-terminal.o: terminal.c terminal.h
-	$(CC) $(CFLAGS) -c terminal.c -o terminal.o
+terminal.o: 5.\ DEVICE\ MANAGEMENT/Display/terminal.c
+	$(CC) $(CFLAGS) -c "5. DEVICE MANAGEMENT/Display/terminal.c" -o terminal.o
 
 
-keyboard.o: keyboard.c keyboard.h
-	$(CC) $(CFLAGS) -c keyboard.c -o keyboard.o
+keyboard.o: 5.\ DEVICE\ MANAGEMENT/Keyboard/keyboard.c
+	$(CC) $(CFLAGS) -c "5. DEVICE MANAGEMENT/Keyboard/keyboard.c" -o keyboard.o
 
 
-fs.o: fs.c fs.h terminal.h
-	$(CC) $(CFLAGS) -c fs.c -o fs.o
+fs.o: 4.\ FILE\ SYSTEM/fs.c
+	$(CC) $(CFLAGS) -c "4. FILE SYSTEM/fs.c" -o fs.o
 
 
-shell.o: shell.c shell.h terminal.h keyboard.h fs.h
-	$(CC) $(CFLAGS) -c shell.c -o shell.o
+shell.o: 14.\ SHELL/shell.c
+	$(CC) $(CFLAGS) -c "14. SHELL/shell.c" -o shell.o
 
 
-editor.o: editor.c
-	$(CC) $(CFLAGS) -c editor.c -o editor.o
+editor.o: 16.\ GUI/Applications/editor.c
+	$(CC) $(CFLAGS) -c "16. GUI/Applications/editor.c" -o editor.o
 
 
-myos.bin: boot.o kernel.o boot_info.o terminal.o keyboard.o fs.o editor.o shell.o linker.ld
+graphics.o: 16.\ GUI/Graphics\ Driver/graphics.c
+	$(CC) $(CFLAGS) -c "16. GUI/Graphics Driver/graphics.c" -o graphics.o
+
+mouse.o: 5.\ DEVICE\ MANAGEMENT/Mouse/mouse.c
+	$(CC) $(CFLAGS) -c "5. DEVICE MANAGEMENT/Mouse/mouse.c" -o mouse.o
+
+gui.o: 16.\ GUI/Window\ Manager/gui.c
+	$(CC) $(CFLAGS) -c "16. GUI/Window Manager/gui.c" -o gui.o
+
+myos.bin: boot.o kernel.o boot_info.o graphics.o terminal.o keyboard.o mouse.o fs.o editor.o gui.o shell.o 0.\ BOOT\ &\ INITIALIZATION/linker.ld
 	$(LD) $(LDFLAGS) -o myos.bin \
 		boot.o \
 		kernel.o \
 		boot_info.o \
+		graphics.o \
 		terminal.o \
 		keyboard.o \
+		mouse.o \
 		fs.o \
 		editor.o \
+		gui.o \
 		shell.o
 
 
@@ -73,9 +96,9 @@ iso/boot/myos.bin: myos.bin
 	cp myos.bin iso/boot/myos.bin
 
 
-iso/boot/grub/grub.cfg: grub.cfg
+iso/boot/grub/grub.cfg: 0.\ BOOT\ &\ INITIALIZATION/Bootloader/grub.cfg
 	mkdir -p iso/boot/grub
-	cp grub.cfg iso/boot/grub/grub.cfg
+	cp "0. BOOT & INITIALIZATION/Bootloader/grub.cfg" iso/boot/grub/grub.cfg
 
 
 iso/EFI/BOOT/BOOTX64.EFI:
