@@ -6,10 +6,10 @@ GRUB=grub-mkrescue
 QEMU=env -u GTK_PATH /usr/bin/qemu-system-x86_64
 
 INCLUDES = -I"0. BOOT & INITIALIZATION/Bootloader" \
-           -I"4. FILE SYSTEM" \
-           -I"5. DEVICE MANAGEMENT/Display" \
-           -I"5. DEVICE MANAGEMENT/Keyboard" \
-           -I"5. DEVICE MANAGEMENT/Mouse" \
+           -I"3. FILE SYSTEM" \
+           -I"4. DEVICE MANAGEMENT/Display" \
+           -I"4. DEVICE MANAGEMENT/Keyboard" \
+           -I"4. DEVICE MANAGEMENT/Mouse" \
            -I"14. SHELL" \
            -I"16. GUI/Applications" \
            -I"16. GUI/Graphics Driver" \
@@ -47,16 +47,16 @@ boot_info.o: 0.\ BOOT\ &\ INITIALIZATION/Bootloader/boot_info.c
 	$(CC) $(CFLAGS) -c "0. BOOT & INITIALIZATION/Bootloader/boot_info.c" -o boot_info.o
 
 
-terminal.o: 5.\ DEVICE\ MANAGEMENT/Display/terminal.c
-	$(CC) $(CFLAGS) -c "5. DEVICE MANAGEMENT/Display/terminal.c" -o terminal.o
+terminal.o: 4.\ DEVICE\ MANAGEMENT/Display/terminal.c
+	$(CC) $(CFLAGS) -c "4. DEVICE MANAGEMENT/Display/terminal.c" -o terminal.o
 
 
-keyboard.o: 5.\ DEVICE\ MANAGEMENT/Keyboard/keyboard.c
-	$(CC) $(CFLAGS) -c "5. DEVICE MANAGEMENT/Keyboard/keyboard.c" -o keyboard.o
+keyboard.o: 4.\ DEVICE\ MANAGEMENT/Keyboard/keyboard.c
+	$(CC) $(CFLAGS) -c "4. DEVICE MANAGEMENT/Keyboard/keyboard.c" -o keyboard.o
 
 
-fs.o: 4.\ FILE\ SYSTEM/fs.c
-	$(CC) $(CFLAGS) -c "4. FILE SYSTEM/fs.c" -o fs.o
+fs.o: 3.\ FILE\ SYSTEM/fs.c
+	$(CC) $(CFLAGS) -c "3. FILE SYSTEM/fs.c" -o fs.o
 
 
 shell.o: 14.\ SHELL/shell.c
@@ -70,8 +70,8 @@ editor.o: 16.\ GUI/Applications/editor.c
 graphics.o: 16.\ GUI/Graphics\ Driver/graphics.c
 	$(CC) $(CFLAGS) -c "16. GUI/Graphics Driver/graphics.c" -o graphics.o
 
-mouse.o: 5.\ DEVICE\ MANAGEMENT/Mouse/mouse.c
-	$(CC) $(CFLAGS) -c "5. DEVICE MANAGEMENT/Mouse/mouse.c" -o mouse.o
+mouse.o: 4.\ DEVICE\ MANAGEMENT/Mouse/mouse.c
+	$(CC) $(CFLAGS) -c "4. DEVICE MANAGEMENT/Mouse/mouse.c" -o mouse.o
 
 gui.o: 16.\ GUI/Window\ Manager/gui.c
 	$(CC) $(CFLAGS) -c "16. GUI/Window Manager/gui.c" -o gui.o

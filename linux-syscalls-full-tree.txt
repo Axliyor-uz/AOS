@@ -1,0 +1,772 @@
+LINUX SYSTEM CALLS — COMPLETE CATEGORIZED TREE
+(based on the x86-64 syscall table, kernel ~6.x)
+
+Notes:
+  [library]   = C library function, not a real syscall (wraps one or more syscalls)
+  [obsolete]  = still in the table but unimplemented, removed, or superseded
+  [arch]      = architecture-specific (x86/x86-64 only, or absent on some arches)
+  Numbering and availability differ per architecture; check
+  /usr/include/asm/unistd_64.h or `man 2 syscalls` on your system.
+
+
+═══════════════════════════════════════════════════════════════
+I. PROCESS & THREAD MANAGEMENT
+═══════════════════════════════════════════════════════════════
+│
+├── 1. PROCESS CREATION
+│   ├── fork()
+│   ├── vfork()
+│   ├── clone()
+│   ├── clone3()
+│   └── kcmp()                    [compare two processes' resources]
+│
+├── 2. PROGRAM EXECUTION
+│   ├── execve()
+│   ├── execveat()
+│   ├── execl()                   [library]
+│   ├── execlp()                  [library]
+│   ├── execle()                  [library]
+│   ├── execv()                   [library]
+│   ├── execvp()                  [library]
+│   ├── execvpe()                 [library]
+│   ├── uselib()                  [obsolete]
+│   └── personality()
+│
+├── 3. PROCESS TERMINATION & WAITING
+│   ├── exit()
+│   ├── exit_group()
+│   ├── wait4()
+│   ├── waitid()
+│   ├── waitpid()                 [library/POSIX]
+│   ├── wait()                    [library/POSIX]
+│   └── wait3()                   [library]
+│
+├── 4. PROCESS IDENTIFICATION
+│   ├── getpid()
+│   ├── getppid()
+│   ├── gettid()
+│   ├── getpgrp()
+│   ├── getpgid()
+│   ├── setpgid()
+│   ├── getsid()
+│   └── setsid()
+│
+├── 5. PROCESS FILE DESCRIPTORS (pidfd)
+│   ├── pidfd_open()
+│   ├── pidfd_getfd()
+│   └── pidfd_send_signal()
+│
+├── 6. THREAD MANAGEMENT
+│   ├── clone()
+│   ├── clone3()
+│   ├── gettid()
+│   ├── set_tid_address()
+│   ├── set_thread_area()         [arch]
+│   ├── get_thread_area()         [arch]
+│   ├── exit()
+│   ├── exit_group()
+│   └── rseq()                    [restartable sequences]
+│
+├── 7. PROCESS CONTROL
+│   ├── prctl()
+│   ├── arch_prctl()              [arch]
+│   ├── personality()
+│   ├── set_tid_address()
+│   ├── restart_syscall()         [kernel-internal, on signal restart]
+│   └── membarrier()
+│
+└── 8. ZOMBIE / ORPHAN HANDLING
+    ├── wait4()
+    ├── waitid()
+    ├── SIGCHLD
+    └── PR_SET_CHILD_SUBREAPER    [via prctl()]
+
+
+═══════════════════════════════════════════════════════════════
+II. SIGNALS
+═══════════════════════════════════════════════════════════════
+│
+├── 1. SENDING SIGNALS
+│   ├── kill()
+│   ├── tkill()
+│   ├── tgkill()
+│   ├── pidfd_send_signal()
+│   ├── rt_sigqueueinfo()
+│   ├── rt_tgsigqueueinfo()
+│   ├── raise()                   [library]
+│   └── killpg()                  [library]
+│
+├── 2. SIGNAL DISPOSITION & MASKS
+│   ├── rt_sigaction()
+│   ├── rt_sigprocmask()
+│   ├── rt_sigpending()
+│   ├── rt_sigsuspend()
+│   ├── rt_sigreturn()
+│   ├── sigaltstack()
+│   ├── signal()                  [library]
+│   ├── sigaction()               [library → rt_sigaction]
+│   └── sigprocmask()             [library → rt_sigprocmask]
+│
+├── 3. WAITING FOR SIGNALS
+│   ├── rt_sigtimedwait()
+│   ├── rt_sigsuspend()
+│   ├── pause()
+│   └── sigwaitinfo()             [library]
+│
+└── 4. SIGNALS AS FILE DESCRIPTORS
+    ├── signalfd()
+    └── signalfd4()
+
+
+═══════════════════════════════════════════════════════════════
+III. FILE I/O
+═══════════════════════════════════════════════════════════════
+│
+├── 1. BASIC I/O
+│   ├── read()
+│   ├── write()
+│   ├── pread64()
+│   ├── pwrite64()
+│   ├── lseek()
+│   └── llseek()                  [32-bit arches]
+│
+├── 2. VECTORED (SCATTER/GATHER) I/O
+│   ├── readv()
+│   ├── writev()
+│   ├── preadv()
+│   ├── pwritev()
+│   ├── preadv2()
+│   └── pwritev2()
+│
+├── 3. OPENING & CLOSING
+│   ├── open()
+│   ├── openat()
+│   ├── openat2()
+│   ├── creat()
+│   ├── close()
+│   ├── close_range()
+│   ├── name_to_handle_at()
+│   └── open_by_handle_at()
+│
+├── 4. ZERO-COPY & TRANSFER
+│   ├── sendfile()
+│   ├── splice()
+│   ├── tee()
+│   ├── vmsplice()
+│   └── copy_file_range()
+│
+├── 5. SYNCHRONIZATION TO DISK
+│   ├── fsync()
+│   ├── fdatasync()
+│   ├── sync()
+│   ├── syncfs()
+│   ├── sync_file_range()
+│   └── msync()
+│
+├── 6. SPACE MANAGEMENT & HINTS
+│   ├── truncate()
+│   ├── ftruncate()
+│   ├── fallocate()
+│   ├── fadvise64()
+│   ├── readahead()
+│   └── madvise()
+│
+├── 7. LOCKING
+│   ├── flock()
+│   ├── fcntl()                   [F_SETLK, F_SETLKW, F_OFD_*]
+│   └── lockf()                   [library]
+│
+└── 8. DEVICE CONTROL
+    └── ioctl()
+
+
+═══════════════════════════════════════════════════════════════
+IV. FILE DESCRIPTOR MANAGEMENT
+═══════════════════════════════════════════════════════════════
+│
+├── dup()
+├── dup2()
+├── dup3()
+├── fcntl()
+├── close()
+├── close_range()
+├── pidfd_getfd()
+└── memfd_create()
+
+
+═══════════════════════════════════════════════════════════════
+V. FILE & DIRECTORY OPERATIONS
+═══════════════════════════════════════════════════════════════
+│
+├── 1. CREATION & DELETION
+│   ├── mkdir()
+│   ├── mkdirat()
+│   ├── rmdir()
+│   ├── unlink()
+│   ├── unlinkat()
+│   ├── mknod()
+│   ├── mknodat()
+│   ├── link()
+│   ├── linkat()
+│   ├── symlink()
+│   ├── symlinkat()
+│   ├── rename()
+│   ├── renameat()
+│   └── renameat2()
+│
+├── 2. READING DIRECTORIES
+│   ├── getdents()
+│   ├── getdents64()
+│   ├── readdir()                 [library]
+│   ├── readlink()
+│   └── readlinkat()
+│
+├── 3. WORKING DIRECTORY & ROOT
+│   ├── getcwd()
+│   ├── chdir()
+│   ├── fchdir()
+│   ├── chroot()
+│   └── pivot_root()
+│
+└── 4. ACCESS CHECKS
+    ├── access()
+    ├── faccessat()
+    └── faccessat2()
+
+
+═══════════════════════════════════════════════════════════════
+VI. FILE METADATA & ATTRIBUTES
+═══════════════════════════════════════════════════════════════
+│
+├── 1. STAT FAMILY
+│   ├── stat()
+│   ├── fstat()
+│   ├── lstat()
+│   ├── newfstatat()              [a.k.a. fstatat()]
+│   └── statx()
+│
+├── 2. PERMISSIONS & OWNERSHIP
+│   ├── chmod()
+│   ├── fchmod()
+│   ├── fchmodat()
+│   ├── fchmodat2()
+│   ├── chown()
+│   ├── fchown()
+│   ├── lchown()
+│   ├── fchownat()
+│   └── umask()
+│
+├── 3. TIMESTAMPS
+│   ├── utime()
+│   ├── utimes()
+│   ├── futimesat()               [obsolete]
+│   └── utimensat()
+│
+└── 4. EXTENDED ATTRIBUTES
+    ├── setxattr()
+    ├── lsetxattr()
+    ├── fsetxattr()
+    ├── getxattr()
+    ├── lgetxattr()
+    ├── fgetxattr()
+    ├── listxattr()
+    ├── llistxattr()
+    ├── flistxattr()
+    ├── removexattr()
+    ├── lremovexattr()
+    └── fremovexattr()
+
+
+═══════════════════════════════════════════════════════════════
+VII. FILESYSTEM MOUNTING & ADMINISTRATION
+═══════════════════════════════════════════════════════════════
+│
+├── 1. CLASSIC MOUNT API
+│   ├── mount()
+│   ├── umount2()
+│   ├── pivot_root()
+│   └── swapon() / swapoff()
+│
+├── 2. NEW MOUNT API
+│   ├── fsopen()
+│   ├── fsconfig()
+│   ├── fsmount()
+│   ├── fspick()
+│   ├── open_tree()
+│   ├── move_mount()
+│   ├── mount_setattr()
+│   ├── statmount()
+│   └── listmount()
+│
+├── 3. FILESYSTEM INFORMATION
+│   ├── statfs()
+│   ├── fstatfs()
+│   ├── ustat()                   [obsolete]
+│   └── sysfs()                   [obsolete]
+│
+└── 4. DISK QUOTAS
+    ├── quotactl()
+    └── quotactl_fd()
+
+
+═══════════════════════════════════════════════════════════════
+VIII. FILE MONITORING
+═══════════════════════════════════════════════════════════════
+│
+├── 1. INOTIFY
+│   ├── inotify_init()
+│   ├── inotify_init1()
+│   ├── inotify_add_watch()
+│   └── inotify_rm_watch()
+│
+└── 2. FANOTIFY
+    ├── fanotify_init()
+    └── fanotify_mark()
+
+
+═══════════════════════════════════════════════════════════════
+IX. EVENT NOTIFICATION & I/O MULTIPLEXING
+═══════════════════════════════════════════════════════════════
+│
+├── 1. SELECT / POLL
+│   ├── select()
+│   ├── pselect6()
+│   ├── poll()
+│   └── ppoll()
+│
+├── 2. EPOLL
+│   ├── epoll_create()
+│   ├── epoll_create1()
+│   ├── epoll_ctl()
+│   ├── epoll_wait()
+│   ├── epoll_pwait()
+│   ├── epoll_pwait2()
+│   ├── epoll_ctl_old()           [obsolete]
+│   └── epoll_wait_old()          [obsolete]
+│
+└── 3. EVENT FILE DESCRIPTORS
+    ├── eventfd()
+    ├── eventfd2()
+    ├── signalfd() / signalfd4()
+    ├── timerfd_create()
+    ├── timerfd_settime()
+    ├── timerfd_gettime()
+    └── userfaultfd()
+
+
+═══════════════════════════════════════════════════════════════
+X. ASYNCHRONOUS I/O
+═══════════════════════════════════════════════════════════════
+│
+├── 1. IO_URING
+│   ├── io_uring_setup()
+│   ├── io_uring_enter()
+│   └── io_uring_register()
+│
+└── 2. LINUX AIO (legacy)
+    ├── io_setup()
+    ├── io_destroy()
+    ├── io_submit()
+    ├── io_cancel()
+    ├── io_getevents()
+    └── io_pgetevents()
+
+
+═══════════════════════════════════════════════════════════════
+XI. MEMORY MANAGEMENT
+═══════════════════════════════════════════════════════════════
+│
+├── 1. MAPPING
+│   ├── mmap()
+│   ├── munmap()
+│   ├── mremap()
+│   ├── mprotect()
+│   ├── brk()
+│   ├── remap_file_pages()        [obsolete]
+│   └── mseal()
+│
+├── 2. LOCKING & RESIDENCY
+│   ├── mlock()
+│   ├── mlock2()
+│   ├── munlock()
+│   ├── mlockall()
+│   ├── munlockall()
+│   └── mincore()
+│
+├── 3. HINTS & RECLAIM
+│   ├── madvise()
+│   ├── process_madvise()
+│   ├── process_mrelease()
+│   └── cachestat()
+│
+├── 4. ANONYMOUS & SEALED MEMORY
+│   ├── memfd_create()
+│   └── memfd_secret()
+│
+├── 5. MEMORY PROTECTION KEYS
+│   ├── pkey_alloc()
+│   ├── pkey_free()
+│   └── pkey_mprotect()
+│
+├── 6. NUMA POLICY
+│   ├── mbind()
+│   ├── set_mempolicy()
+│   ├── get_mempolicy()
+│   ├── set_mempolicy_home_node()
+│   ├── migrate_pages()
+│   ├── move_pages()
+│   └── getcpu()
+│
+├── 7. USERSPACE PAGE FAULT HANDLING
+│   └── userfaultfd()
+│
+└── 8. CROSS-PROCESS MEMORY ACCESS
+    ├── process_vm_readv()
+    └── process_vm_writev()
+
+
+═══════════════════════════════════════════════════════════════
+XII. INTERPROCESS COMMUNICATION (IPC)
+═══════════════════════════════════════════════════════════════
+│
+├── 1. PIPES & FIFOS
+│   ├── pipe()
+│   ├── pipe2()
+│   ├── mknod()                   [FIFO creation]
+│   └── mkfifo()                  [library]
+│
+├── 2. SYSTEM V SHARED MEMORY
+│   ├── shmget()
+│   ├── shmat()
+│   ├── shmdt()
+│   └── shmctl()
+│
+├── 3. SYSTEM V MESSAGE QUEUES
+│   ├── msgget()
+│   ├── msgsnd()
+│   ├── msgrcv()
+│   └── msgctl()
+│
+├── 4. SYSTEM V SEMAPHORES
+│   ├── semget()
+│   ├── semop()
+│   ├── semtimedop()
+│   └── semctl()
+│
+├── 5. POSIX MESSAGE QUEUES
+│   ├── mq_open()
+│   ├── mq_unlink()
+│   ├── mq_timedsend()
+│   ├── mq_timedreceive()
+│   ├── mq_notify()
+│   └── mq_getsetattr()
+│
+├── 6. POSIX SHARED MEMORY
+│   ├── shm_open()                [library → open() on /dev/shm]
+│   ├── shm_unlink()              [library]
+│   ├── mmap()
+│   └── memfd_create()
+│
+└── 7. FUTEXES & SYNCHRONIZATION
+    ├── futex()
+    ├── futex_waitv()
+    ├── futex_wait()
+    ├── futex_wake()
+    ├── futex_requeue()
+    ├── set_robust_list()
+    └── get_robust_list()
+
+
+═══════════════════════════════════════════════════════════════
+XIII. SOCKETS & NETWORKING
+═══════════════════════════════════════════════════════════════
+│
+├── 1. SOCKET CREATION & SETUP
+│   ├── socket()
+│   ├── socketpair()
+│   ├── bind()
+│   ├── listen()
+│   ├── accept()
+│   ├── accept4()
+│   ├── connect()
+│   └── shutdown()
+│
+├── 2. DATA TRANSFER
+│   ├── send()                    [library → sendto]
+│   ├── sendto()
+│   ├── sendmsg()
+│   ├── sendmmsg()
+│   ├── recv()                    [library → recvfrom]
+│   ├── recvfrom()
+│   ├── recvmsg()
+│   ├── recvmmsg()
+│   ├── read() / write()
+│   └── sendfile()
+│
+├── 3. SOCKET OPTIONS & INFO
+│   ├── setsockopt()
+│   ├── getsockopt()
+│   ├── getsockname()
+│   └── getpeername()
+│
+├── 4. HOST / DOMAIN NAMES
+│   ├── sethostname()
+│   ├── setdomainname()
+│   └── uname()
+│
+└── 5. LEGACY / MULTIPLEXED
+    ├── socketcall()              [32-bit arches only]
+    ├── getpmsg()                 [obsolete, unimplemented]
+    └── putpmsg()                 [obsolete, unimplemented]
+
+
+═══════════════════════════════════════════════════════════════
+XIV. SCHEDULING & PRIORITY
+═══════════════════════════════════════════════════════════════
+│
+├── 1. SCHEDULING POLICY
+│   ├── sched_yield()
+│   ├── sched_setscheduler()
+│   ├── sched_getscheduler()
+│   ├── sched_setparam()
+│   ├── sched_getparam()
+│   ├── sched_setattr()
+│   ├── sched_getattr()
+│   ├── sched_get_priority_max()
+│   ├── sched_get_priority_min()
+│   └── sched_rr_get_interval()
+│
+├── 2. CPU AFFINITY
+│   ├── sched_setaffinity()
+│   ├── sched_getaffinity()
+│   └── getcpu()
+│
+├── 3. NICE VALUES
+│   ├── nice()
+│   ├── getpriority()
+│   └── setpriority()
+│
+└── 4. I/O PRIORITY
+    ├── ioprio_set()
+    └── ioprio_get()
+
+
+═══════════════════════════════════════════════════════════════
+XV. TIME, CLOCKS & TIMERS
+═══════════════════════════════════════════════════════════════
+│
+├── 1. READING & SETTING TIME
+│   ├── time()
+│   ├── gettimeofday()
+│   ├── settimeofday()
+│   ├── clock_gettime()
+│   ├── clock_settime()
+│   ├── clock_getres()
+│   ├── adjtimex()
+│   └── clock_adjtime()
+│
+├── 2. SLEEPING
+│   ├── nanosleep()
+│   ├── clock_nanosleep()
+│   ├── pause()
+│   └── sleep()                   [library]
+│
+├── 3. INTERVAL TIMERS
+│   ├── alarm()
+│   ├── getitimer()
+│   └── setitimer()
+│
+├── 4. POSIX TIMERS
+│   ├── timer_create()
+│   ├── timer_settime()
+│   ├── timer_gettime()
+│   ├── timer_getoverrun()
+│   └── timer_delete()
+│
+└── 5. TIMER FILE DESCRIPTORS
+    ├── timerfd_create()
+    ├── timerfd_settime()
+    └── timerfd_gettime()
+
+
+═══════════════════════════════════════════════════════════════
+XVI. PROCESS CREDENTIALS
+═══════════════════════════════════════════════════════════════
+│
+├── 1. USER IDs
+│   ├── getuid()
+│   ├── geteuid()
+│   ├── setuid()
+│   ├── seteuid()                 [library]
+│   ├── setreuid()
+│   ├── setresuid()
+│   ├── getresuid()
+│   └── setfsuid()
+│
+├── 2. GROUP IDs
+│   ├── getgid()
+│   ├── getegid()
+│   ├── setgid()
+│   ├── setegid()                 [library]
+│   ├── setregid()
+│   ├── setresgid()
+│   ├── getresgid()
+│   ├── setfsgid()
+│   ├── getgroups()
+│   └── setgroups()
+│
+└── 3. CAPABILITIES
+    ├── capget()
+    ├── capset()
+    └── prctl()                   [PR_CAP_AMBIENT, PR_SET_NO_NEW_PRIVS]
+
+
+═══════════════════════════════════════════════════════════════
+XVII. SECURITY & SANDBOXING
+═══════════════════════════════════════════════════════════════
+│
+├── 1. SECCOMP
+│   ├── seccomp()
+│   └── prctl()                   [PR_SET_SECCOMP]
+│
+├── 2. LANDLOCK
+│   ├── landlock_create_ruleset()
+│   ├── landlock_add_rule()
+│   └── landlock_restrict_self()
+│
+├── 3. LINUX SECURITY MODULES
+│   ├── lsm_get_self_attr()
+│   ├── lsm_set_self_attr()
+│   └── lsm_list_modules()
+│
+└── 4. KEY MANAGEMENT
+    ├── add_key()
+    ├── request_key()
+    └── keyctl()
+
+
+═══════════════════════════════════════════════════════════════
+XVIII. NAMESPACES & CONTAINERS
+═══════════════════════════════════════════════════════════════
+│
+├── 1. NAMESPACE SYSCALLS
+│   ├── clone()
+│   ├── clone3()
+│   ├── unshare()
+│   ├── setns()
+│   └── pidfd_open()
+│
+├── 2. NAMESPACE TYPES
+│   ├── PID namespace
+│   ├── User namespace
+│   ├── Mount namespace
+│   ├── Network namespace
+│   ├── IPC namespace
+│   ├── UTS namespace
+│   ├── Cgroup namespace
+│   └── Time namespace
+│
+└── 3. CONTROL GROUPS (cgroups)
+    ├── (no dedicated syscalls — cgroupfs interface)
+    ├── open() / write() on /sys/fs/cgroup
+    └── clone3()                  [CLONE_INTO_CGROUP]
+
+
+═══════════════════════════════════════════════════════════════
+XIX. RESOURCE LIMITS & ACCOUNTING
+═══════════════════════════════════════════════════════════════
+│
+├── getrlimit()
+├── setrlimit()
+├── prlimit64()
+├── getrusage()
+├── times()
+├── acct()
+└── sysinfo()
+
+
+═══════════════════════════════════════════════════════════════
+XX. SYSTEM INFORMATION & ADMINISTRATION
+═══════════════════════════════════════════════════════════════
+│
+├── 1. SYSTEM INFO
+│   ├── uname()
+│   ├── sysinfo()
+│   ├── getcpu()
+│   └── syslog()
+│
+├── 2. SYSTEM CONTROL
+│   ├── reboot()
+│   ├── sethostname()
+│   ├── setdomainname()
+│   ├── vhangup()
+│   └── _sysctl()                 [obsolete, removed]
+│
+├── 3. KERNEL MODULES
+│   ├── init_module()
+│   ├── finit_module()
+│   ├── delete_module()
+│   ├── create_module()           [obsolete]
+│   ├── get_kernel_syms()         [obsolete]
+│   └── query_module()            [obsolete]
+│
+└── 4. KEXEC
+    ├── kexec_load()
+    └── kexec_file_load()
+
+
+═══════════════════════════════════════════════════════════════
+XXI. TRACING, DEBUGGING & PROFILING
+═══════════════════════════════════════════════════════════════
+│
+├── ptrace()
+├── process_vm_readv()
+├── process_vm_writev()
+├── perf_event_open()
+├── bpf()
+├── uretprobe()                   [kernel-internal trampoline]
+├── kcmp()
+├── lookup_dcookie()              [obsolete]
+└── /proc filesystem              [not a syscall — read()/write() interface]
+
+
+═══════════════════════════════════════════════════════════════
+XXII. RANDOMNESS
+═══════════════════════════════════════════════════════════════
+│
+├── getrandom()
+└── /dev/random, /dev/urandom     [device interface]
+
+
+═══════════════════════════════════════════════════════════════
+XXIII. ARCHITECTURE-SPECIFIC & LOW-LEVEL
+═══════════════════════════════════════════════════════════════
+│
+├── arch_prctl()                  [x86-64]
+├── modify_ldt()                  [x86]
+├── set_thread_area()             [x86]
+├── get_thread_area()             [x86]
+├── iopl()                        [x86]
+├── ioperm()                      [x86]
+├── map_shadow_stack()            [x86 CET]
+└── cacheflush()                  [MIPS/ARM]
+
+
+═══════════════════════════════════════════════════════════════
+XXIV. OBSOLETE / UNIMPLEMENTED SLOTS
+═══════════════════════════════════════════════════════════════
+│
+├── afs_syscall()                 [never implemented]
+├── tuxcall()                     [never implemented]
+├── security()                    [never implemented]
+├── vserver()                     [never implemented]
+├── nfsservctl()                  [removed in 3.1]
+├── getpmsg() / putpmsg()         [never implemented]
+├── ustat()                       [superseded by statfs]
+├── sysfs()                       [superseded by /proc/filesystems]
+├── uselib()                      [obsolete]
+├── _sysctl()                     [removed in 5.5]
+├── remap_file_pages()            [emulated since 3.16]
+├── lookup_dcookie()              [removed in 6.7]
+├── epoll_ctl_old() / epoll_wait_old()
+└── create_module() / get_kernel_syms() / query_module()
