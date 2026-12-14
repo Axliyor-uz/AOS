@@ -203,7 +203,7 @@ static void draw_topbar(void)
 {
     /* Top panel */
     graphics_fill_rect(0, 0, screen_w, 22, COL_TOPBAR);
-    graphics_draw_string(8, 6, "UOS", 0xFFFFFF, 1);
+    graphics_draw_string(8, 6, "AOS", 0xFFFFFF, 1);
 
     /* Fake time on the right */
     graphics_draw_string(screen_w - 42, 6, "22:10", COL_TOPBAR_TEXT, 1);
@@ -300,13 +300,13 @@ static void open_terminal(void)
     /* Tell the terminal to render inside the window body */
     terminal_set_bounds(win_x, win_y + TITLE_H, win_w, win_h - TITLE_H);
 
-    terminal_write("UOS 0.1 (Uhliyor Operating System)\n");
+    terminal_write("AOS 0.1 (Ahliyor Operating System)\n");
     terminal_write("Type 'help' for available commands.\n\n");
 
     shell_initialize();
 
     /* Print the shell prompt via a dummy newline */
-    terminal_write("uos> ");
+    terminal_write("aos> ");
 }
 
 static void close_terminal(void)

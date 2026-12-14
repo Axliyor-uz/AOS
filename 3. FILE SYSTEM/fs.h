@@ -2,7 +2,7 @@
 #define FS_H
 
 /*
- * fs.h - In-memory Virtual Filesystem for UOS
+ * fs.h - In-memory Virtual Filesystem for AOS
  *
  * Provides a simple tree-based filesystem backed by a static node pool.
  * No dynamic memory allocation is used.

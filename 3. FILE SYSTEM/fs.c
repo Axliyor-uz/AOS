@@ -1,5 +1,5 @@
 /*
- * fs.c - In-memory Virtual Filesystem for UOS
+ * fs.c - In-memory Virtual Filesystem for AOS
  *
  * All state lives in a fixed-size node pool (no heap allocation).
  * Root is always node index 0; its parent pointer points to itself.
@@ -178,7 +178,7 @@ void fs_initialize(void)
 
     /* boot/ */
     int boot = make_dir(root, "boot");
-    make_file(boot, "kernel.bin", "UOS kernel binary v0.1\n");
+    make_file(boot, "kernel.bin", "AOS kernel binary v0.1\n");
 
     /* bin/ */
     int bin = make_dir(root, "bin");
@@ -189,7 +189,7 @@ void fs_initialize(void)
     int home = make_dir(root, "home");
     int user = make_dir(home, "user");
     make_file(user, "hello.txt",
-              "Hello, World!\nWelcome to UOS.\n");
+              "Hello, World!\nWelcome to AOS.\n");
 
     /* config/ */
     int config = make_dir(root, "config");

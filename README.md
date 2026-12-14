@@ -1,4 +1,4 @@
-# 1.OS
+# AOS
 
 A from-scratch x86_64 operating system, paired with a full topic-by-topic
 reference/scaffold for learning OS internals.

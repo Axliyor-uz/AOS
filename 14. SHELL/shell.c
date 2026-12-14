@@ -1,5 +1,5 @@
 /*
- * shell.c - UOS Interactive Shell
+ * shell.c - AOS Interactive Shell
  */
 
 #include "terminal.h"
@@ -76,7 +76,7 @@ static void shell_prompt(void)
 {
     char path[FS_PATH_BUF];
     fs_get_path(path, FS_PATH_BUF);
-    terminal_write("UOS:");
+    terminal_write("AOS:");
     terminal_write(path);
     terminal_write("> ");
 }
@@ -95,7 +95,7 @@ static void command_help(void)
     terminal_write("  help                - Show this help\n");
     terminal_write("  clear               - Clear the screen\n");
     terminal_write("  echo <text>         - Print text\n");
-    terminal_write("  about               - About UOS\n");
+    terminal_write("  about               - About AOS\n");
     terminal_write("  version             - Show kernel version\n");
     terminal_write("  hello               - Say hello\n");
     terminal_write("  uname               - Print system information\n");
@@ -123,7 +123,7 @@ static void command_help(void)
 static void command_about(void)
 {
     terminal_write("\n");
-    terminal_write("UOS - Uhliyor Operating System\n");
+    terminal_write("AOS - Ahliyor Operating System\n");
     terminal_write("Version: 0.1\n");
     terminal_write("Architecture: x86-64\n");
     terminal_write("Kernel: C + Assembly\n");
@@ -139,7 +139,7 @@ static void command_about(void)
  */
 static void command_version(void)
 {
-    terminal_write("\nUOS kernel v0.1 (x86-64)\n\n");
+    terminal_write("\nAOS kernel v0.1 (x86-64)\n\n");
 }
 
 
@@ -148,7 +148,7 @@ static void command_version(void)
  */
 static void command_hello(void)
 {
-    terminal_write("\nHello from UOS!\n\n");
+    terminal_write("\nHello from AOS!\n\n");
 }
 
 
@@ -157,7 +157,7 @@ static void command_hello(void)
  */
 static void command_uname(void)
 {
-    terminal_write("\nUOS 0.1 x86_64 UOS-Kernel\n\n");
+    terminal_write("\nAOS 0.1 x86_64 AOS-Kernel\n\n");
 }
 
 
@@ -537,10 +537,10 @@ static void command_man(void)
     { terminal_write("echo <text> - Print text to the terminal.\n\n"); return; }
 
     if (string_equals(&input_buffer[i], "about"))
-    { terminal_write("about - Show information about UOS.\n\n"); return; }
+    { terminal_write("about - Show information about AOS.\n\n"); return; }
 
     if (string_equals(&input_buffer[i], "version"))
-    { terminal_write("version - Show the UOS kernel version.\n\n"); return; }
+    { terminal_write("version - Show the AOS kernel version.\n\n"); return; }
 
     if (string_equals(&input_buffer[i], "hello"))
     { terminal_write("hello - Print a greeting.\n\n"); return; }
@@ -799,10 +799,10 @@ void shell_run(void)
 {
     shell_initialize();
 
-    terminal_write("UOS 0.1 (Uhliyor Operating System)\n");
-    terminal_write("Kernel: UOS-Kernel x86-64\n");
+    terminal_write("AOS 0.1 (Ahliyor Operating System)\n");
+    terminal_write("Kernel: AOS-Kernel x86-64\n");
     terminal_write("\n");
-    terminal_write("Welcome to UOS. Type 'help' to see available commands.\n");
+    terminal_write("Welcome to AOS. Type 'help' to see available commands.\n");
     terminal_write("\n");
 
     shell_prompt();
